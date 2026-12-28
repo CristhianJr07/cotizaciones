@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cotizador Rápido de Óptica</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #182230;
+      --muted: #5d6b82;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --border: #d8e0eb;
+      --justo: #0f766e;
+      --justo-bg: #f0fdfa;
+      --intermedio: #b45309;
+      --intermedio-bg: #fffbeb;
+      --minimo: #be123c;
+      --minimo-bg: #fff1f2;
+      --promo: #6d28d9;
+      --promo-bg: #f5f3ff;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      padding-bottom: 40px;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    h1 { font-size: 1.25rem; margin: 0; }
+    .sub { font-size: 0.82rem; color: var(--muted); }
+    .btn-small {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(16, 24, 40, 0.03);
+    }
+    .card h2 {
+      font-size: 0.95rem;
+      margin: 0 0 10px 0;
+      color: var(--primary);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      padding: 10px;
+      text-align: center;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .tab.promo-tab.active {
+      background: var(--promo);
+      border-color: var(--promo);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .eye-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .eye-title { font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .row-sign { display: flex; gap: 4px; }
+    .sign-btn {
+      width: 38px;
+      border: 1px solid var(--border);
+      background: #eef2ff;
+      color: var(--primary);
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .prices-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 520px) {
+      .prices-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .price-box {
+      border-radius: 12px;
+      padding: 12px;
+      border: 1.5px solid transparent;
+    }
+    .p-justo { background: var(--justo-bg); border-color: #99f6e4; color: var(--justo); }
+    .p-intermedio { background: var(--intermedio-bg); border-color: #fde68a; color: var(--intermedio); }
+    .p-minimo { background: var(--minimo-bg); border-color: #fecdd3; color: var(--minimo); }
+    .p-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; }
+    .p-val { font-size: 1.45rem; font-weight: 800; margin: 4px 0; }
+    .p-note { font-size: 0.75rem; opacity: 0.85; }
+    .cost-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      background: #f1f5f9;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .promo-box {
+      background: var(--promo-bg);
+      border: 1.5px solid #c4b5fd;
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--promo);
+    }
+    .promo-price { font-size: 1.9rem; font-weight: 900; margin: 4px 0; }
+    .alert {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+    .hidden { display: none; }
+    .settings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Cotizador Rápido de Óptica</h1>
+        <div class="sub">Base 2026 (IVA incl.) · Go Cheers / Inoschi Vision</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-small" id="toggleCostBtn" onclick="toggleCost()">Ocultar costo</button>
+        <button class="btn-small" onclick="toggleSettings()">Márgenes</button>
+      </div>
+    </header>
+
+    <!-- Panel de márgenes -->
+    <div id="settingsPanel" class="card hidden">
+      <h2>Ajustar Multiplicadores de Venta (Cristales)</h2>
+      <div class="settings-grid">
+        <div>
+          <label>Justo (×)</label>
+          <input type="number" step="0.1" id="mJusto" value="3.5" oninput="saveMargins(); calcular();" />
+        </div>
+        <div>
+          <label>Intermedio (×)</label>
+          <input type="number" step="0.1" id="mInter" value="2.8" oninput="saveMargins(); calcular();" />
+        </div>
+        <div>
+          <label>Mínimo (×)</label>
+          <input type="number" step="0.1" id="mMin" value="2.2" oninput="saveMargins(); calcular();" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Selector de modo -->
+    <div class="tabs">
+      <div class="tab active" id="tabNormal" onclick="setModo('normal')">Venta Normal (3 precios)</div>
+      <div class="tab promo-tab" id="tabPromo" onclick="setModo('promo')">Promoción 2x $35.000</div>
+    </div>
+
+    <!-- 1. Receta -->
+    <div class="card">
+      <h2>1. Receta del Cliente (Esfera / Cilindro)</h2>
+      <div class="grid-2">
+        <div class="eye-box">
+          <div class="eye-title">Ojo Derecho (OD)</div>
+          <label>Esfera</label>
+          <div class="row-sign">
+            <button class="sign-btn" id="odEsfSign" onclick="flipSign('odEsfSign')">-</button>
+            <input type="number" id="odEsf" step="0.25" min="0" max="10" value="1.00" oninput="calcular()" />
+          </div>
+          <label style="margin-top:6px;">Cilindro</label>
+          <div class="row-sign">
+            <button class="sign-btn" id="odCilSign" onclick="flipSign('odCilSign')">-</button>
+            <input type="number" id="odCil" step="0.25" min="0" max="6" value="0.00" oninput="calcular()" />
+          </div>
+        </div>
+
+        <div class="eye-box">
+          <div class="eye-title">Ojo Izquierdo (OI)</div>
+          <label>Esfera</label>
+          <div class="row-sign">
+            <button class="sign-btn" id="oiEsfSign" onclick="flipSign('oiEsfSign')">-</button>
+            <input type="number" id="oiEsf" step="0.25" min="0" max="10" value="1.00" oninput="calcular()" />
+          </div>
+          <label style="margin-top:6px;">Cilindro</label>
+          <div class="row-sign">
+            <button class="sign-btn" id="oiCilSign" onclick="flipSign('oiCilSign')">-</button>
+            <input type="number" id="oiCil" step="0.25" min="0" max="6" value="0.00" oninput="calcular()" />
+          </div>
+        </div>
+      </div>
+
+      <div id="rangeInfo" style="margin-top:8px; font-size:0.8rem; color:var(--muted);"></div>
+    </div>
+
+    <!-- 2. Tipo de lente y tratamiento -->
+    <div class="card">
+      <h2>2. Tipo de Lente y Tratamiento</h2>
+      <label>Diseño</label>
+      <div class="chip-group" style="margin-bottom:10px;" id="tipoGroup">
+        <button class="chip active" onclick="setTipo('mono', this)">Monofocal</button>
+        <button class="chip" onclick="setTipo('bifo', this)">Bifocal (Flap)</button>
+        <button class="chip" onclick="setTipo('multi', this)">Multifocal (Dia 75)</button>
+      </div>
+
+      <label>Tratamiento</label>
+      <div class="chip-group" id="tratGroup">
+        <button class="chip" data-trat="blanco" onclick="setTrat('blanco', this)">Blanco</button>
+        <button class="chip active" data-trat="capa" onclick="setTrat('capa', this)">AR UV (Capa)</button>
+        <button class="chip" data-trat="blue" onclick="setTrat('blue', this)">Filtro Azul (Blue)</button>
+        <button class="chip" data-trat="foto" onclick="setTrat('foto', this)">Fotocromático Básico</button>
+        <button class="chip" data-trat="fotoblue" onclick="setTrat('fotoblue', this)">Fotocromático Blue</button>
+      </div>
+    </div>
+
+    <!-- 3. Armazón (solo en venta normal) -->
+    <div class="card" id="armazonCard">
+      <h2>3. Armazón / Marco</h2>
+      <div class="chip-group" style="margin-bottom:8px;">
+        <button class="chip" onclick="setMarco(0, this)">$0 (Solo cristales)</button>
+        <button class="chip active" onclick="setMarco(15000, this)">$15.000</button>
+        <button class="chip" onclick="setMarco(20000, this)">$20.000</button>
+      </div>
+      <label>O escribe otro valor:</label>
+      <input type="number" id="marcoCustom" value="15000" step="1000" min="0" oninput="calcular()" />
+    </div>
+
+    <!-- RESULTADO NORMAL -->
+    <div class="card" id="resultNormal">
+      <div class="cost-bar" id="costBar">
+        <span>Costo proveedor estimado (par):</span>
+        <strong id="costoProveedorTxt">$0</strong>
+      </div>
+
+      <div class="prices-grid">
+        <div class="price-box p-justo">
+          <div class="p-label">Precio Justo</div>
+          <div class="p-val" id="pJusto">$0</div>
+          <div class="p-note">Lista ideal</div>
+        </div>
+        <div class="price-box p-intermedio">
+          <div class="p-label">Intermedio</div>
+          <div class="p-val" id="pInter">$0</div>
+          <div class="p-note">Para negociar</div>
+        </div>
+        <div class="price-box p-minimo">
+          <div class="p-label">Última Opción</div>
+          <div class="p-val" id="pMin">$0</div>
+          <div class="p-note">Piso mínimo</div>
+        </div>
+      </div>
+      <div id="warnMsg" class="alert hidden"></div>
+    </div>
+
+    <!-- RESULTADO PROMO 2x35 -->
+    <div class="card hidden" id="resultPromo">
+      <div class="promo-box">
+        <div class="p-label">Total Promoción 2x (Desde $35.000)</div>
+        <div class="promo-price" id="pPromo">$35.000</div>
+        <div id="promoDetail" style="font-size:0.84rem; margin-top:4px;"></div>
+      </div>
+      <div class="alert">
+        <strong>Recordatorio al cliente:</strong> La promoción 2x $35.000 parte con recetas básicas. El valor final varía según graduación y tratamientos elegidos.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Precios base Go Cheers / Inoschi Vision 2026 (CLP, IVA incluido)
+    const MONO_PRECIOS = {
+      '2/2': { blanco: 550, capa: 750, blue: 1800, foto: 3000, fotoblue: 4000 },
+      '4/2': { blanco: 550, capa: 750, blue: 1850, foto: 3000, fotoblue: 4000 },
+      '6/2': { blanco: 700, capa: 1000, blue: 2500, foto: 4000, fotoblue: 4500 },
+      '8/2': { blanco: 3000, capa: 5000, blue: 5000, foto: 6500, fotoblue: 8000 },
+      '2/4': { blanco: 1500, capa: 2000, blue: 4000, foto: 6500, fotoblue: 8000 },
+      '4/4': { blanco: 1500, capa: 2000, blue: 4000, foto: 6500, fotoblue: 8000 },
+      '6/4': { blanco: 3000, capa: 5000, blue: 5500, foto: 8000, fotoblue: 8000 },
+      '8/4': { blanco: 4000, capa: 6500, blue: 6500, foto: 10000, fotoblue: 12000 },
+      '2/6': { blanco: 3000, capa: 7000, blue: 7000, foto: 11000, fotoblue: 12000 },
+      '4/6': { blanco: 3000, capa: 7000, blue: 7000, foto: 11000, fotoblue: 12000 },
+      '6/6': { blanco: 4500, capa: 10000, blue: 10000, foto: 12000, fotoblue: 13000 }
+    };
+
+    const BIFO_PRECIOS = { capa: 5500, blue: 9000, foto: 8500, fotoblue: 13000, blanco: 5500 };
+    const MULTI_PRECIOS = { capa: 11000, blue: 11000, foto: 17000, fotoblue: 20000, blanco: 11000 };
+
+    let estado = { modo: 'normal', tipo: 'mono', trat: 'capa', mostrarCosto: true };
+
+    function clp(n) {
+      return '$' + Math.round(n).toLocaleString('es-CL');
+    }
+    function redondearMil(n) {
+      return Math.ceil(n / 1000) * 1000;
+    }
+
+    function flipSign(id) {
+      const btn = document.getElementById(id);
+      btn.textContent = btn.textContent === '-' ? '+' : '-';
+      calcular();
+    }
+
+    function setModo(modo) {
+      estado.modo = modo;
+      document.getElementById('tabNormal').classList.toggle('active', modo === 'normal');
+      document.getElementById('tabPromo').classList.toggle('active', modo === 'promo');
+      document.getElementById('armazonCard').classList.toggle('hidden', modo === 'promo');
+      document.getElementById('resultNormal').classList.toggle('hidden', modo === 'promo');
+      document.getElementById('resultPromo').classList.toggle('hidden', modo === 'normal');
+      calcular();
+    }
+
+    function setTipo(tipo, el) {
+      estado.tipo = tipo;
+      document.querySelectorAll('#tipoGroup .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      calcular();
+    }
+
+    function setTrat(trat, el) {
+      estado.trat = trat;
+      document.querySelectorAll('#tratGroup .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      calcular();
+    }
+
+    function setMarco(val, el) {
+      document.getElementById('marcoCustom').value = val;
+      el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      calcular();
+    }
+
+    function toggleCost() {
+      estado.mostrarCosto = !estado.mostrarCosto;
+      document.getElementById('costBar').classList.toggle('hidden', !estado.mostrarCosto);
+      document.getElementById('toggleCostBtn').textContent = estado.mostrarCosto ? 'Ocultar costo' : 'Mostrar costo';
+    }
+
+    function toggleSettings() {
+      document.getElementById('settingsPanel').classList.toggle('hidden');
+    }
+
+    function saveMargins() {
+      localStorage.setItem('opt_margins', JSON.stringify({
+        j: document.getElementById('mJusto').value,
+        i: document.getElementById('mInter').value,
+        m: document.getElementById('mMin').value
+      }));
+    }
+
+    function loadMargins() {
+      const s = localStorage.getItem('opt_margins');
+      if (s) {
+        const d = JSON.parse(s);
+        document.getElementById('mJusto').value = d.j;
+        document.getElementById('mInter').value = d.i;
+        document.getElementById('mMin').value = d.m;
+      }
+    }
+
+    function detectarRango(maxEsf, maxCil) {
+      let c = maxCil <= 2 ? 2 : maxCil <= 4 ? 4 : 6;
+      let e = maxEsf <= 2 ? 2 : maxEsf <= 4 ? 4 : maxEsf <= 6 ? 6 : 8;
+      if (c === 6 && e > 6) e = 6;
+      return e + '/' + c;
+    }
+
+    function calcular() {
+      const odEsf = Math.abs(parseFloat(document.getElementById('odEsf').value) || 0);
+      const oiEsf = Math.abs(parseFloat(document.getElementById('oiEsf').value) || 0);
+      const odCil = Math.abs(parseFloat(document.getElementById('odCil').value) || 0);
+      const oiCil = Math.abs(parseFloat(document.getElementById('oiCil').value) || 0);
+
+      const maxEsf = Math.max(odEsf, oiEsf);
+      const maxCil = Math.max(odCil, oiCil);
+      const rango = detectarRango(maxEsf, maxCil);
+
+      const warn = document.getElementById('warnMsg');
+      warn.classList.add('hidden');
+
+      let costoCristal = 0;
+      if (estado.tipo === 'mono') {
+        costoCristal = (MONO_PRECIOS[rango] && MONO_PRECIOS[rango][estado.trat]) || 10000;
+        if (maxEsf > 8 || maxCil > 6) {
+          warn.textContent = 'Receta alta fuera de tabla básica: confirmar valor especial con el proveedor.';
+          warn.classList.remove('hidden');
+        }
+      } else if (estado.tipo === 'bifo') {
+        costoCristal = BIFO_PRECIOS[estado.trat];
+      } else {
+        costoCristal = MULTI_PRECIOS[estado.trat];
+      }
+
+      document.getElementById('rangeInfo').textContent =
+        'Rango detectado: ' + rango + ' · Máx Esfera: ' + maxEsf.toFixed(2) + ' / Máx Cilindro: ' + maxCil.toFixed(2);
+
+      // Cálculo Normal
+      const mJ = parseFloat(document.getElementById('mJusto').value) || 3.5;
+      const mI = parseFloat(document.getElementById('mInter').value) || 2.8;
+      const mM = parseFloat(document.getElementById('mMin').value) || 2.2;
+      const marco = parseFloat(document.getElementById('marcoCustom').value) || 0;
+
+      document.getElementById('costoProveedorTxt').textContent = clp(costoCristal);
+      document.getElementById('pJusto').textContent = clp(redondearMil(costoCristal * mJ) + marco);
+      document.getElementById('pInter').textContent = clp(redondearMil(costoCristal * mI) + marco);
+      document.getElementById('pMin').textContent = clp(redondearMil(costoCristal * mM) + marco);
+
+      // Cálculo Promo 2x $35.000
+      let totalPromo = 35000;
+      let extraDesc = [];
+
+      if (estado.tipo === 'bifo') {
+        totalPromo += 15000;
+        extraDesc.push('Bifocal (+$15.000)');
+      } else if (estado.tipo === 'multi') {
+        totalPromo += 25000;
+        extraDesc.push('Multifocal (+$25.000)');
+      }
+
+      if (estado.trat === 'blue') {
+        totalPromo += 10000;
+        extraDesc.push('Filtro Azul (+$10.000)');
+      } else if (estado.trat === 'foto') {
+        totalPromo += 15000;
+        extraDesc.push('Fotocromático (+$15.000)');
+      } else if (estado.trat === 'fotoblue') {
+        totalPromo += 20000;
+        extraDesc.push('Fotocromático Blue (+$20.000)');
+      }
+
+      if (maxEsf > 4 || maxCil > 2) {
+        totalPromo += 10000;
+        extraDesc.push('Recarga por graduación alta (+$10.000)');
+      }
+
+      document.getElementById('pPromo').textContent = clp(totalPromo);
+      document.getElementById('promoDetail').textContent =
+        extraDesc.length ? 'Incluye base 2x $35.000 + ' + extraDesc.join(' + ') : 'Base 2x $35.000 (receta y tratamiento básico)';
+    }
+
+    loadMargins();
+    calcular();
+  </script>
+</body>
+</html>
